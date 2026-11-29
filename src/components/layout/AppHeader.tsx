@@ -1,6 +1,8 @@
 import React from 'react';
-import { Menu, User } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { Menu, User, LogOut } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../../store/authStore';
+import { toast } from 'sonner';
 
 interface AppHeaderProps {
   onToggleSidebar: () => void;
@@ -8,6 +10,9 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   const getPageTitle = () => {
     const path = location.pathname;
@@ -18,12 +23,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
     return 'Iron Fitness';
   };
 
+  const handleLogout = () => {
+    logout();
+    toast.info('Signed out successfully.');
+    navigate('/login', { replace: true });
+  };
+
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between">
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
-          className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+          className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           aria-label="Toggle navigation"
         >
           <Menu className="w-5 h-5" />
@@ -45,9 +56,23 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
             <User className="w-4 h-4" />
           </div>
           <div className="hidden md:block text-left">
-            <p className="text-xs font-semibold text-slate-900">Admin</p>
-            <p className="text-[10px] text-slate-500 font-medium">Head Administrator</p>
+            <p className="text-xs font-semibold text-slate-900">
+              {user?.name || 'Administrator'}
+            </p>
+            <p className="text-[10px] text-slate-500 font-medium">
+              {user?.role || 'Head Administrator'}
+            </p>
           </div>
+
+          {/* Logout button */}
+          <button
+            onClick={handleLogout}
+            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors ml-1 cursor-pointer"
+            title="Sign Out"
+            aria-label="Sign Out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </header>

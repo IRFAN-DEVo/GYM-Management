@@ -1,8 +1,10 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Settings, Dumbbell, ShieldCheck } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Users, Settings, Dumbbell, ShieldCheck, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useSettingsStore } from '../../store/settingsStore';
+import { useAuthStore } from '../../store/authStore';
+import { toast } from 'sonner';
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -10,13 +12,23 @@ interface AppSidebarProps {
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
   const gymName = useSettingsStore((state) => state.settings.gymName) || 'IRON FITNESS';
+  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
 
   const navItems = [
     { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
     { name: 'Members', to: '/members', icon: Users },
     { name: 'Settings', to: '/settings', icon: Settings },
   ];
+
+  const handleLogout = () => {
+    onClose();
+    logout();
+    toast.info('Signed out successfully.');
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
@@ -81,12 +93,26 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
           })}
         </div>
 
-        {/* Status card at bottom */}
-        <div className="p-4 border-t border-slate-800/80 bg-[#0e1217]">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-slate-900 border border-slate-800">
+        {/* User & Status card at bottom */}
+        <div className="p-4 border-t border-slate-800/80 bg-[#0e1217] space-y-3">
+          <div className="flex items-center justify-between px-2 text-xs">
+            <div className="min-w-0">
+              <p className="text-slate-200 font-semibold truncate">{user?.name || 'Administrator'}</p>
+              <p className="text-[10px] text-slate-400 truncate">{user?.email || 'admin@ironfitness.com'}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors cursor-pointer"
+              title="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
             <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-slate-200 truncate">Vercel Prototype</p>
+              <p className="text-[11px] font-medium text-slate-200 truncate">Vercel Prototype</p>
               <p className="text-[10px] text-slate-400 truncate">LocalStorage Active</p>
             </div>
             <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
