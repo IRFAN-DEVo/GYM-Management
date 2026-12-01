@@ -1,17 +1,33 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Settings, Dumbbell, ShieldCheck, LogOut } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  Settings,
+  Dumbbell,
+  ShieldCheck,
+  LogOut,
+  PanelLeftClose,
+  X,
+} from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from 'sonner';
 
 interface AppSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isMobileOpen: boolean;
+  isDesktopOpen: boolean;
+  onCloseMobile: () => void;
+  onCloseDesktop: () => void;
 }
 
-export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
+export const AppSidebar: React.FC<AppSidebarProps> = ({
+  isMobileOpen,
+  isDesktopOpen,
+  onCloseMobile,
+  onCloseDesktop,
+}) => {
   const navigate = useNavigate();
   const gymName = useSettingsStore((state) => state.settings.gymName) || 'IRON FITNESS';
   const logout = useAuthStore((state) => state.logout);
@@ -24,7 +40,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
   ];
 
   const handleLogout = () => {
-    onClose();
+    onCloseMobile();
     logout();
     toast.info('Signed out successfully.');
     navigate('/login', { replace: true });
@@ -33,33 +49,56 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
   return (
     <>
       {/* Mobile overlay */}
-      {isOpen && (
+      {isMobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
-          onClick={onClose}
+          onClick={onCloseMobile}
         />
       )}
 
       {/* Sidebar container */}
       <aside
         className={cn(
-          'fixed top-0 bottom-0 left-0 z-40 w-64 bg-[#13171d] text-slate-200 border-r border-slate-800 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed top-0 bottom-0 left-0 z-40 w-64 bg-[#13171d] text-slate-200 border-r border-slate-800 flex flex-col transition-transform duration-200 ease-in-out',
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full',
+          isDesktopOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'
         )}
       >
-        {/* Brand header */}
-        <div className="h-16 flex items-center gap-3 px-6 border-b border-slate-800/80 bg-[#0e1217]">
-          <div className="h-9 w-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-950/30">
-            <Dumbbell className="h-5 w-5" />
+        {/* Brand header with close buttons */}
+        <div className="h-16 flex items-center justify-between px-4 pl-5 border-b border-slate-800/80 bg-[#0e1217]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-950/30 shrink-0">
+              <Dumbbell className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-sm font-extrabold tracking-wider text-white uppercase font-sans truncate">
+                {gymName}
+              </h1>
+              <p className="text-[10px] text-emerald-400 font-semibold tracking-widest uppercase">
+                Pro Management
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-sm font-extrabold tracking-wider text-white uppercase font-sans">
-              {gymName}
-            </h1>
-            <p className="text-[10px] text-emerald-400 font-semibold tracking-widest uppercase">
-              Pro Management
-            </p>
-          </div>
+
+          {/* Close button on mobile */}
+          <button
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            aria-label="Close sidebar"
+            title="Close sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          {/* Collapse/Close button on desktop */}
+          <button
+            onClick={onCloseDesktop}
+            className="hidden lg:flex p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            aria-label="Close sidebar"
+            title="Close sidebar"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Navigation items (Strictly 3 items: Dashboard, Members, Settings) */}
@@ -76,7 +115,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onClose }) => {
               <NavLink
                 key={item.to}
                 to={item.to}
-                onClick={onClose}
+                onClick={onCloseMobile}
                 className={({ isActive }) =>
                   cn(
                     'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group',

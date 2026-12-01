@@ -1,14 +1,18 @@
 import React from 'react';
-import { Menu, User, LogOut } from 'lucide-react';
+import { Menu, User, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from 'sonner';
 
 interface AppHeaderProps {
+  isDesktopSidebarOpen: boolean;
   onToggleSidebar: () => void;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
+export const AppHeader: React.FC<AppHeaderProps> = ({
+  isDesktopSidebarOpen,
+  onToggleSidebar,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
@@ -32,13 +36,30 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar }) => {
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between">
       <div className="flex items-center gap-3">
+        {/* Mobile sidebar open button */}
         <button
           onClick={onToggleSidebar}
           className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-          aria-label="Toggle navigation"
+          aria-label="Open navigation"
+          title="Open sidebar"
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {/* Desktop sidebar open/close toggle button */}
+        <button
+          onClick={onToggleSidebar}
+          className="hidden lg:flex p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          aria-label={isDesktopSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          title={isDesktopSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+        >
+          {isDesktopSidebarOpen ? (
+            <PanelLeftClose className="w-5 h-5" />
+          ) : (
+            <PanelLeftOpen className="w-5 h-5" />
+          )}
+        </button>
+
         <div>
           <h2 className="text-base font-bold text-slate-900 tracking-tight sm:text-lg">
             {getPageTitle()}
