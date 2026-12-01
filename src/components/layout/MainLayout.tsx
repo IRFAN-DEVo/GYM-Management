@@ -22,7 +22,6 @@ export const MainLayout: React.FC = () => {
         isMobileOpen={mobileOpen}
         isDesktopOpen={desktopOpen}
         onCloseMobile={() => setMobileOpen(false)}
-        onCloseDesktop={() => setDesktopOpen(false)}
       />
 
       {/* Main Content Area */}

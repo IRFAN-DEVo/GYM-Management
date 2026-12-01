@@ -7,7 +7,6 @@ import {
   Dumbbell,
   ShieldCheck,
   LogOut,
-  PanelLeftClose,
   X,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -19,14 +18,12 @@ interface AppSidebarProps {
   isMobileOpen: boolean;
   isDesktopOpen: boolean;
   onCloseMobile: () => void;
-  onCloseDesktop: () => void;
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
   isMobileOpen,
   isDesktopOpen,
   onCloseMobile,
-  onCloseDesktop,
 }) => {
   const navigate = useNavigate();
   const gymName = useSettingsStore((state) => state.settings.gymName) || 'IRON FITNESS';
@@ -88,16 +85,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             title="Close sidebar"
           >
             <X className="w-4 h-4" />
-          </button>
-
-          {/* Collapse/Close button on desktop */}
-          <button
-            onClick={onCloseDesktop}
-            className="hidden lg:flex p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            aria-label="Close sidebar"
-            title="Close sidebar"
-          >
-            <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
 
